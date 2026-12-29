@@ -1,0 +1,14 @@
+{
+  "name": "next-please",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Waiting-line simulator that finds the cheapest number of counters once people's time is counted.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.66.1"
+  }
+}

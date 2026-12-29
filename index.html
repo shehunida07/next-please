@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next, please | How many counters should a public office open?</title>
+<meta name="description" content="A waiting-line simulator that counts the cost of staff and the cost of people's time, then finds the cheapest number of counters.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2430'/%3E%3Ccircle cx='8' cy='16' r='4' fill='%23d9480f'/%3E%3Ccircle cx='17' cy='16' r='4' fill='%23f0a500'/%3E%3Ccircle cx='26' cy='16' r='4' fill='%234dabf7'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Next, please</h1>
+    <p>You run a public office. Every counter you open costs money, and every counter you don't costs people their time. How many should you open?</p>
+  </header>
+
+  <div class="office">
+    <form id="settings" onsubmit="return false">
+      <div class="field">
+        <label for="counters">Counters open</label><output id="countersOut" for="counters">3</output>
+        <input id="counters" type="range" min="1" max="10" value="3">
+      </div>
+      <div class="field">
+        <label for="perHour">Visitors an hour</label><output id="perHourOut" for="perHour">20</output>
+        <input id="perHour" type="range" min="4" max="40" value="20">
+      </div>
+      <div class="field">
+        <label for="serviceMinutes">Time each one needs</label><output id="serviceMinutesOut" for="serviceMinutes">7 min</output>
+        <input id="serviceMinutes" type="range" min="2" max="12" value="7">
+      </div>
+      <fieldset>
+        <legend>How people queue</legend>
+        <label><input type="radio" name="lines" value="shared" checked> One shared line</label>
+        <label><input type="radio" name="lines" value="separate"> A line at each counter</label>
+      </fieldset>
+      <details>
+        <summary>What an hour is worth</summary>
+        <label for="staffPerHour">One staff hour, in lek</label>
+        <input id="staffPerHour" type="number" min="0" step="1" value="512" inputmode="numeric">
+        <label for="visitorPerHour">One visitor hour, in lek</label>
+        <input id="visitorPerHour" type="number" min="0" step="1" value="512" inputmode="numeric">
+        <p>Both start at 512 lek, an average gross wage of 90,119 lek a month divided by 176 working hours.</p>
+      </details>
+    </form>
+
+    <section class="hall" aria-label="One simulated day">
+      <div class="status"><b id="clock">08:00</b><span id="waiting">0 waiting</span></div>
+      <canvas id="floor" role="img" aria-label="Counters at the top, and one dot for each person waiting below them."></canvas>
+      <ul class="key"><li class="new">Waiting under 5 min</li><li class="some">5 to 15 min</li><li class="long">Over 15 min</li></ul>
+      <div class="day">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><polygon id="graphLine" points=""/><line id="playhead" y1="0" y2="100"/></svg>
+        <input id="time" type="range" min="0" max="480" value="0" aria-label="Time of day">
+      </div>
+      <div class="controls">
+        <button type="button" id="play">Pause</button>
+        <button type="button" id="another">Try another day</button>
+        <span id="peak"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="answer" aria-labelledby="verdict">
+    <div aria-live="polite">
+      <h2 id="verdict">Open 4 counters, not 3.</h2>
+      <p id="why"></p>
+      <dl>
+        <div><dt>Average wait now</dt><dd id="wait"></dd></div>
+        <div><dt>9 in 10 wait less than</dt><dd id="nine"></dd></div>
+        <div><dt>Full cost of a day</dt><dd id="cost"></dd></div>
+      </dl>
+    </div>
+    <figure>
+      <figcaption>Full cost of a day, by number of counters. Select a bar to try it.</figcaption>
+      <div id="bars" class="bars" role="group" aria-label="Number of counters"></div>
+      <ul class="key"><li class="wait-cost">People's time</li><li class="staff-cost">Staff</li></ul>
+    </figure>
+  </section>
+
+  <section class="notes">
+    <div>
+      <h2>One line or many?</h2>
+      <p id="lines"></p>
+      <p>In separate lines, one slow case holds up everyone behind it while another counter may sit empty. The model assumes people join the shortest line and never switch.</p>
+    </div>
+    <div>
+      <h2>How it works</h2>
+      <p>Results are averages of 120 simulated days. Visitors arrive at random between 08:00 and 16:00, and each needs a different amount of time. Staff stay until everyone in line is served.</p>
+      <p>Real offices have busy hours, breaks and appointments, which this model leaves out. Use it to understand waiting lines, not to set a real schedule.</p>
+    </div>
+  </section>
+</main>
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
